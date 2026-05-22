@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Permis HSE">
+  <meta name="description" content="Application de gestion des permis de sécurité HSE — Smurfit Westrock">
+
+  <title>Permis de Sécurité — Smurfit Westrock</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- iOS icons -->
+  <link rel="apple-touch-icon" href="images/icon-192.png">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- EmailJS SDK -->
+  <script src="https://cdn.emailjs.com/dist/email.min.js"></script>
+
+  <!-- jsPDF local -->
+  <script src="libs/jspdf.umd.min.js"></script>
+
+  <!-- 🔥 HOT RELOAD — Détecte et applique les changements automatiquement -->
+  <script src="hot-reload.js"></script>
+</head>
+<body>
+
+
+<!-- ============================================================
+     BANDEAU : MISE A JOUR DISPONIBLE
+     Apparait automatiquement quand tu modifies le code
+     ============================================================ -->
+<div id="update-banner" style="display:none">
+  <div class="update-banner-inner">
+    <span>🔄 Nouvelle version disponible !</span>
+    <button onclick="applyUpdate()">Mettre à jour</button>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     BANDEAU : INSTALLER L'APPLICATION
+     Apparait sur Android/Chrome automatiquement
+     ============================================================ -->
+<div id="install-banner" style="display:none">
+  <div class="install-banner-inner">
+    <div class="install-text">
+      <strong>📲 Installer l'application</strong>
+      <span>Accès rapide depuis votre écran d'accueil</span>
+    </div>
+    <div class="install-actions">
+      <button class="install-yes" onclick="installApp()">Installer</button>
+      <button class="install-no"  onclick="dismissInstall()">✕</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     ECRAN 1 - ACCUEIL
+     ============================================================ -->
+<div class="screen active" id="home">
+
+  <div class="home-header">
+    <img src="images/logo-smurfit.png"
+         alt="Smurfit Westrock"
+         class="company-logo"
+         onerror="this.style.display='none'">
+    <div class="home-logo">🛡️ &nbsp;Système HSE</div>
+    <div class="home-title">Permis de<br><span>Sécurité</span></div>
+    <div class="home-sub">Gestion des permis de travail</div>
+  </div>
+
+  <div class="home-cards">
+
+    <button class="permit-card fire" onclick="openPermit('fire')">
+      <div class="card-icon">🔥</div>
+      <div class="card-text">
+        <div class="card-title">Permis de Feu</div>
+        <div class="card-desc">Soudage, découpage, meulage, travaux par point chaud</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </button>
+
+    <button class="permit-card height" onclick="openPermit('height')">
+      <div class="card-icon">🧗</div>
+      <div class="card-text">
+        <div class="card-title">Travaux en Hauteur</div>
+        <div class="card-desc">Échafaudage, nacelle, harnais, PEMP, travaux en élévation</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </button>
+
+    <button class="permit-card confined" onclick="openPermit('confined')">
+      <div class="card-icon">🕳️</div>
+      <div class="card-text">
+        <div class="card-title">Espace Confiné</div>
+        <div class="card-desc">Silos, cuves, tranchées, milieux à atmosphère contrôlée</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </button>
+
+  </div>
+
+  <button class="archive-btn" onclick="showArchive()">
+    📁 &nbsp;Archives des permis (<span id="archive-count">0</span>)
+  </button>
+
+</div>
+
+
+<!-- ============================================================
+     ECRAN 2 - FORMULAIRE
+     ============================================================ -->
+<div class="screen" id="form-screen">
+
+  <div class="form-header" id="form-header">
+    <div class="form-header-inner">
+      <button class="back-btn" onclick="goHome()">‹</button>
+      <div>
+        <div class="form-header-title" id="form-title">Permis</div>
+        <div class="form-header-sub"   id="form-num">N° —</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schema travaux en hauteur visible uniquement pour ce type -->
+  <div id="schema-hauteur" class="schema-container" style="display:none">
+    <img src="images/travaux-hauteur.png"
+         alt="Schema Travaux en Hauteur"
+         class="schema-img"
+         onerror="this.style.display='none'">
+    <div class="schema-caption">Référence visuelle — Travaux en hauteur · Smurfit Westrock</div>
+  </div>
+
+  <div class="form-body" id="form-body"></div>
+
+  <div class="form-submit">
+    <button class="submit-btn" id="submit-btn" onclick="submitPermit()">
+      ✔ Valider &amp; Générer PDF
+    </button>
+  </div>
+
+</div>
+
+
+<!-- ============================================================
+     ECRAN 3 - SUCCES
+     ============================================================ -->
+<div class="screen" id="success-screen">
+
+  <div id="email-sending" class="email-sending" style="display:none">
+    <div class="spinner"></div>
+    <p>Envoi de la notification email en cours…</p>
+  </div>
+
+  <div class="success-icon">✅</div>
+  <div class="success-title">Permis Validé !</div>
+  <div class="success-num"  id="success-num">—</div>
+  <div class="success-sub"  id="success-date">—</div>
+
+  <div id="email-status" class="email-status" style="display:none"></div>
+
+  <div class="success-actions">
+    <button class="action-btn btn-pdf"   onclick="downloadPDF()">📄 &nbsp;Télécharger le PDF</button>
+    <button class="action-btn btn-email" onclick="resendEmail()">✉️ &nbsp;Renvoyer la notification</button>
+    <button class="action-btn btn-home"  onclick="goHome()">← Retour à l'accueil</button>
+  </div>
+
+</div>
+
+
+<!-- ============================================================
+     ECRAN 4 - ARCHIVES
+     ============================================================ -->
+<div class="screen" id="archive-screen">
+
+  <div class="archive-header">
+    <button class="back-btn" style="background:rgba(255,255,255,0.1)" onclick="goHome()">‹</button>
+    <div class="archive-title">📁 Archives des permis</div>
+    <button id="delete-all-btn" class="delete-all-btn" onclick="deleteAllPermits()" style="display:none">
+      🗑️ Tout supprimer
+    </button>
+  </div>
+
+  <div class="archive-list" id="archive-list"></div>
+
+</div>
+
+
+<script src="script.js"></script>
+</body>
+</html>
+
+            
+
+
